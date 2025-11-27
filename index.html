@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>弹跳球动画</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+        }
+        canvas {
+            border: 3px solid #333;
+            border-radius: 5px;
+            display: block;
+            background: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>弹跳球动画</h1>
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 设置画布大小
+        canvas.width = 800;
+        canvas.height = 600;
+        
+        // 矩形边界
+        const rectX = 50;
+        const rectY = 50;
+        const rectWidth = canvas.width - 100;
+        const rectHeight = canvas.height - 100;
+        
+        // 球的颜色
+        const colors = ['red', 'blue', 'green', 'orange', 'white', 'yellow', 'purple', 'cyan', 'pink'];
+        
+        // 球类
+        class Ball {
+            constructor(x, y, vx, vy, radius, color, avatarType = null) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.radius = radius;
+                this.color = color;
+                this.avatarType = avatarType; // 'lady' 或 'child'
+            }
+            
+            update() {
+                // 更新位置
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                // 检测与矩形边界的碰撞
+                // 左边界
+                if (this.x - this.radius <= rectX) {
+                    this.x = rectX + this.radius;
+                    this.vx = -this.vx;
+                }
+                // 右边界
+                if (this.x + this.radius >= rectX + rectWidth) {
+                    this.x = rectX + rectWidth - this.radius;
+                    this.vx = -this.vx;
+                }
+                // 上边界
+                if (this.y - this.radius <= rectY) {
+                    this.y = rectY + this.radius;
+                    this.vy = -this.vy;
+                }
+                // 下边界
+                if (this.y + this.radius >= rectY + rectHeight) {
+                    this.y = rectY + rectHeight - this.radius;
+                    this.vy = -this.vy;
+                }
+            }
+            
+            drawAvatar() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                
+                if (this.avatarType === 'lady') {
+                    // 绘制女士头像
+                    // 脸部（圆形）
+                    ctx.beginPath();
+                    ctx.arc(0, -this.radius * 0.1, this.radius * 0.4, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FFDBAC';
+                    ctx.fill();
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    // 头发
+                    ctx.beginPath();
+                    ctx.arc(0, -this.radius * 0.1, this.radius * 0.5, Math.PI, 0, false);
+                    ctx.fillStyle = '#8B4513';
+                    ctx.fill();
+                    
+                    // 眼睛
+                    ctx.fillStyle = '#333';
+                    ctx.beginPath();
+                    ctx.arc(-this.radius * 0.15, -this.radius * 0.15, this.radius * 0.05, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(this.radius * 0.15, -this.radius * 0.15, this.radius * 0.05, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // 嘴巴
+                    ctx.beginPath();
+                    ctx.arc(0, -this.radius * 0.05, this.radius * 0.08, 0, Math.PI, false);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    // 身体
+                    ctx.beginPath();
+                    ctx.arc(0, this.radius * 0.3, this.radius * 0.35, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FF69B4';
+                    ctx.fill();
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                } else if (this.avatarType === 'child') {
+                    // 绘制孩子头像
+                    // 脸部（圆形，更大）
+                    ctx.beginPath();
+                    ctx.arc(0, -this.radius * 0.05, this.radius * 0.45, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FFDBAC';
+                    ctx.fill();
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    // 头发（更短）
+                    ctx.beginPath();
+                    ctx.arc(0, -this.radius * 0.05, this.radius * 0.48, Math.PI * 0.9, Math.PI * 0.1, false);
+                    ctx.fillStyle = '#654321';
+                    ctx.fill();
+                    
+                    // 眼睛（更大更圆）
+                    ctx.fillStyle = '#333';
+                    ctx.beginPath();
+                    ctx.arc(-this.radius * 0.12, -this.radius * 0.1, this.radius * 0.06, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(this.radius * 0.12, -this.radius * 0.1, this.radius * 0.06, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // 嘴巴（微笑）
+                    ctx.beginPath();
+                    ctx.arc(0, this.radius * 0.02, this.radius * 0.1, 0, Math.PI, false);
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    // 身体（更小）
+                    ctx.beginPath();
+                    ctx.arc(0, this.radius * 0.4, this.radius * 0.3, 0, Math.PI * 2);
+                    ctx.fillStyle = '#87CEEB';
+                    ctx.fill();
+                    ctx.strokeStyle = '#333';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+                
+                ctx.restore();
+            }
+            
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                
+                // 如果有头像，绘制头像
+                if (this.avatarType) {
+                    this.drawAvatar();
+                }
+                
+                // 如果是白色球，添加黑色边框以便可见
+                if (this.color === 'white' && !this.avatarType) {
+                    ctx.strokeStyle = 'black';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        // 创建9个不同颜色的球
+        const balls = [];
+        const ballRadius = 30;
+        
+        // 找到黄色和粉色球的索引
+        const yellowIndex = colors.indexOf('yellow');
+        const pinkIndex = colors.indexOf('pink');
+        
+        // 随机分配女士和孩子头像
+        const avatarTypes = ['lady', 'child'];
+        const shuffledAvatars = avatarTypes.sort(() => Math.random() - 0.5);
+        const yellowAvatar = shuffledAvatars[0];
+        const pinkAvatar = shuffledAvatars[1];
+        
+        for (let i = 0; i < colors.length; i++) {
+            let radius = ballRadius;
+            let avatarType = null;
+            
+            // 如果是黄色或粉色球，扩大2倍并添加头像
+            if (i === yellowIndex) {
+                radius = ballRadius * 2;
+                avatarType = yellowAvatar;
+            } else if (i === pinkIndex) {
+                radius = ballRadius * 2;
+                avatarType = pinkAvatar;
+            }
+            
+            const x = rectX + radius + Math.random() * (rectWidth - radius * 2);
+            const y = rectY + radius + Math.random() * (rectHeight - radius * 2);
+            const vx = (Math.random() - 0.5) * 8;
+            const vy = (Math.random() - 0.5) * 8;
+            
+            balls.push(new Ball(x, y, vx, vy, radius, colors[i], avatarType));
+        }
+        
+        // 动画循环
+        function animate() {
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制矩形边界
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(rectX, rectY, rectWidth, rectHeight);
+            
+            // 更新和绘制所有球
+            balls.forEach(ball => {
+                ball.update();
+                ball.draw();
+            });
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // 启动动画
+        animate();
+    </script>
+</body>
+</html>
